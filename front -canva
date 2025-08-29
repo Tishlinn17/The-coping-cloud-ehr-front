@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Coping Cloud EHR - Mental Health Agency</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar-item:hover { background-color: #1e40af; }
+        .active-tab { background-color: #2563eb; color: white; }
+        .modal { display: none; }
+        .modal.show { display: flex; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .billing-tab-btn.active { border-color: #2563eb; color: #2563eb; }
+        .ai-suggestion { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .ai-writing { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .eprescribe-secure { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .telehealth-active { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .vital-signs-normal { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .vital-signs-abnormal { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .assessment-complete { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+        .client-marker { cursor: pointer; transition: all 0.2s; }
+        .client-marker:hover { r: 10; }
+        .geofence-active { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .geofence-inactive { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .event-color-1 { background-color: #3b82f6; }
+        .event-color-2 { background-color: #10b981; }
+        .event-color-3 { background-color: #f59e0b; }
+        .event-color-4 { background-color: #ef4444; }
+        .event-color-5 { background-color: #8b5cf6; }
+        .event-color-6 { background-color: #ec4899; }
+        .client-profile-tab { cursor: pointer; padding: 12px 16px; border-bottom: 2px solid transparent; }
+        .client-profile-tab.active { border-bottom-color: #2563eb; color: #2563eb; background-color: #eff6ff; }
+        .client-profile-tab:hover { background-color: #f3f4f6; }
+        .admin-tab { cursor: pointer; padding: 12px 16px; border-bottom: 2px solid transparent; }
+        .admin-tab.active { border-bottom-color: #2563eb; color: #2563eb; background-color: #eff6ff; }
+        .admin-tab:hover { background-color: #f3f4f6; }
+        .audit-tab { cursor: pointer; padding: 12px 16px; border-bottom: 2px solid transparent; }
+        .audit-tab.active { border-bottom-color: #2563eb; color: #2563eb; background-color: #eff6ff; }
+        .audit-tab:hover { background-color: #f3f4f6; }
+        .audit-critical { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .audit-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .audit-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .audit-info { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .ai-audit-running { animation: aiPulse 2s infinite; }
+        @keyframes aiPulse { 0%, 100% { background-color: #8b5cf6; } 50% { background-color: #a855f7; } }
+        .chart-audit-item { transition: all 0.3s ease; }
+        .chart-audit-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .compliance-score { font-size: 2rem; font-weight: bold; }
+        .compliance-excellent { color: #10b981; }
+        .compliance-good { color: #3b82f6; }
+        .compliance-warning { color: #f59e0b; }
+        .compliance-critical { color: #ef4444; }
+        .site-tab { cursor: pointer; padding: 12px 16px; border-bottom: 2px solid transparent; }
+        .site-tab.active { border-bottom-color: #2563eb; color: #2563eb; background-color: #eff6ff; }
+        .site-tab:hover { background-color: #f3f4f6; }
+        .doc-tab { cursor: pointer; padding: 12px 16px; border-bottom: 2px solid transparent; }
+        .doc-tab.active { border-bottom-color: #2563eb; color: #2563eb; background-color: #eff6ff; }
+        .doc-tab:hover { background-color: #f3f4f6; }
+        .service-tab { cursor: pointer; padding: 12px 16px; border-bottom: 2px solid transparent; }
+        .service-tab.active { border-bottom-color: #2563eb; color: #2563eb; background-color: #eff6ff; }
+        .service-tab:hover { background-color: #f3f4f6; }
+        .status-active { background-color: #10b981; color: white; }
+        .status-inactive { background-color: #ef4444; color: white; }
+        .agency-selector { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .billing-workflow-tab { cursor: pointer; padding: 12px 16px; border-bottom: 2px solid transparent; }
+        .billing-workflow-tab.active { border-bottom-color: #2563eb; color: #2563eb; background-color: #eff6ff; }
+        .billing-workflow-tab:hover { background-color: #f3f4f6; }
+        .signature-status-signed { background-color: #10b981; color: white; }
+        .signature-status-pending { background-color: #f59e0b; color: white; }
+        .signature-status-unsigned { background-color: #ef4444; color: white; }
+        .signature-status-correction { background-color: #8b5cf6; color: white; }
+        .payroll-paid { background-color: #10b981; color: white; }
+        .payroll-rollover { background-color: #f59e0b; color: white; }
+        .payroll-not-reimbursable { background-color: #ef4444; color: white; }
+        .client-status-active { background-color: #10b981; color: white; }
+        .client-status-discharge { background-color: #6b7280; color: white; }
+        .client-status-pending { background-color: #f59e0b; color: white; }
+        .client-status-referral { background-color: #3b82f6; color: white; }
+        .filter-section { border-left: 4px solid #3b82f6; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4 shadow-lg">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-brain text-2xl"></i>
+                <h1 class="text-2xl font-bold">The Coping Cloud EHR</h1>
+                <!-- Agency Selector -->
+                <div class="agency-selector px-4 py-2 rounded-lg ml-4">
+                    <select id="agencySelector" onchange="switchAgency()" class="bg-transparent text-white border-none outline-none">
+                        <option value="coping-cloud-main" class="text-gray-800">The Coping Cloud Main</option>
+                        <option value="wellness-center" class="text-gray-800">Wellness Recovery Center</option>
+                        <option value="family-services" class="text-gray-800">Family Support Services</option>
+                        <option value="crisis-center" class="text-gray-800">Crisis Intervention Center</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div id="clockStatus" class="text-sm bg-green-500 px-3 py-1 rounded-full">
+                    <i class="fas fa-clock mr-1"></i>Clocked In - 8:30 AM
+                </div>
+                <span class="text-sm">Dr. Sarah Johnson</span>
+                <div class="w-8 h-8 bg-blue-400 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-sm"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <nav class="bg-blue-700 text-white w-64 p-4">
+            <ul class="space-y-2">
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded active-tab" onclick="showSection('dashboard')">
+                    <i class="fas fa-tachometer-alt mr-3"></i>Dashboard</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('clients')">
+                    <i class="fas fa-users mr-3"></i>Client Management</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('calendar')">
+                    <i class="fas fa-calendar mr-3"></i>Calendar</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('telehealth')">
+                    <i class="fas fa-video mr-3"></i>Telehealth</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('vital-signs')">
+                    <i class="fas fa-heartbeat mr-3"></i>Vital Signs</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('psych-assessments')">
+                    <i class="fas fa-brain mr-3"></i>Psychiatric Assessments</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('messages')">
+                    <i class="fas fa-comments mr-3"></i>Messages</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('billing')">
+                    <i class="fas fa-dollar-sign mr-3"></i>Billing</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('staff')">
+                    <i class="fas fa-user-tie mr-3"></i>Staff Profiles</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('templates')">
+                    <i class="fas fa-file-alt mr-3"></i>Templates</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('documents')">
+                    <i class="fas fa-folder mr-3"></i>Documents</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('assessments')">
+                    <i class="fas fa-clipboard-list mr-3"></i>Screening & Assessments</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('medication')">
+                    <i class="fas fa-pills mr-3"></i>E-Prescribing</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('contact-notes')">
+                    <i class="fas fa-phone mr-3"></i>Contact Notes</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('files')">
+                    <i class="fas fa-folder-open mr-3"></i>Client Files</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('treatment-plans')">
+                    <i class="fas fa-bullseye mr-3"></i>Goal Manager</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('client-portal')">
+                    <i class="fas fa-user-circle mr-3"></i>Client Portal</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('authorizations')">
+                    <i class="fas fa-clipboard-check mr-3"></i>Service Authorizations</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('discharge')">
+                    <i class="fas fa-sign-out-alt mr-3"></i>Discharge Management</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('compliance')">
+                    <i class="fas fa-shield-alt mr-3"></i>Compliance</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('caseload-map')">
+                    <i class="fas fa-map-marked-alt mr-3"></i>Caseload Map</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('timeclock')">
+                    <i class="fas fa-clock mr-3"></i>Timeclock</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('audit-system')">
+                    <i class="fas fa-search mr-3"></i>Audit System</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('site-management')">
+                    <i class="fas fa-building mr-3"></i>Site Management</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('document-management')">
+                    <i class="fas fa-file-contract mr-3"></i>Document Management</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('service-codes')">
+                    <i class="fas fa-code mr-3"></i>Service Codes</a></li>
+                <li><a href="#" class="sidebar-item flex items-center p-3 rounded" onclick="showSection('admin-settings')">
+                    <i class="fas fa-cog mr-3"></i>Admin Settings</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 overflow-y-auto">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800">Administrative Dashboard</h2>
+                        <p class="text-gray-600">Welcome back, Dr. Sarah Johnson | Site: Main Office (#001)</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showAdminBoard()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-chart-bar mr-2"></i>Admin Board
+                        </button>
+                        <button onclick="showBillingBoard()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                            <i class="fas fa-dollar-sign mr-2"></i>Billing Board
+                        </button>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600">Last Login</p>
+                            <p class="font-medium">Today, 8:30 AM</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600">Role</p>
+                            <p class="font-medium text-blue-600">Clinical Director</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Site Overview Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Site Number</p>
+                                <p class="text-2xl font-bold text-blue-600">#001</p>
+                                <p class="text-xs text-gray-500">Main Office</p>
+                            </div>
+                            <i class="fas fa-building text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Total Staff</p>
+                                <p class="text-2xl font-bold text-green-600">24</p>
+                                <p class="text-xs text-gray-500">18 Active Today</p>
+                            </div>
+                            <i class="fas fa-user-tie text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Total Clients</p>
+                                <p class="text-2xl font-bold text-purple-600">247</p>
+                                <p class="text-xs text-gray-500">189 Active</p>
+                            </div>
+                            <i class="fas fa-users text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Today's Appointments</p>
+                                <p class="text-2xl font-bold text-orange-600">32</p>
+                                <p class="text-xs text-gray-500">8 Completed</p>
+                            </div>
+                            <i class="fas fa-calendar-check text-orange-600 text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">Revenue (Month)</p>
+                                <p class="text-2xl font-bold text-red-600">$47,280</p>
+                                <p class="text-xs text-gray-500">+12% vs last month</p>
+                            </div>
+                            <i class="fas fa-chart-line text-red-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Management Section -->
+            <div id="document-management" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">Document Management</h2>
+                
+                <!-- Document Tabs -->
+                <div class="flex space-x-1 mb-6 border-b overflow-x-auto">
+                    <button onclick="showDocTab('overview')" class="doc-tab active">Overview</button>
+                    <button onclick="showDocTab('filters')" class="doc-tab">Advanced Filters</button>
+                    <button onclick="showDocTab('signatures')" class="doc-tab">Signature Management</button>
+                    <button onclick="showDocTab('templates')" class="doc-tab">Document Templates</button>
+                    <button onclick="showDocTab('workflow')" class="doc-tab">Workflow Settings</button>
+                    <button onclick="showDocTab('archive')" class="doc-tab">Archive</button>
+                </div>
+
+                <!-- Overview Tab -->
+                <div id="doc-overview" class="doc-tab-content">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">Document Overview</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-blue-600 text-sm font-medium">Total Documents</p>
+                                        <p class="text-2xl font-bold text-blue-800">1,247</p>
+                                    </div>
+                                    <i class="fas fa-file-alt text-blue-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-green-600 text-sm font-medium">Signed Documents</p>
+                                        <p class="text-2xl font-bold text-green-800">892</p>
+                                    </div>
+                                    <i class="fas fa-signature text-green-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-lg">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-yellow-600 text-sm font-medium">Pending Signatures</p>
+                                        <p class="text-2xl font-bold text-yellow-800">156</p>
+                                    </div>
+                                    <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-purple-600 text-sm font-medium">Needs Correction</p>
+                                        <p class="text-2xl font-bold text-purple-800">23</p>
+                                    </div>
+                                    <i class="fas fa-edit text-purple-600 text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Filters Tab -->
+                <div id="doc-filters" class="doc-tab-content hidden">
+                    <div class="space-y-6">
+                        <!-- Signature Status Filters -->
+                        <div class="bg-white rounded-lg shadow-md p-6 filter-section">
+                            <h4 class="text-lg font-semibold mb-4 text-blue-800">Signature Status Filters</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Author's Signature</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Documents</option>
+                                        <option value="signed">Author Signed</option>
+                                        <option value="unsigned">Author Not Signed</option>
+                                        <option value="pending">Pending Author Signature</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Client's Signature</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Documents</option>
+                                        <option value="signed">Client Signed</option>
+                                        <option value="unsigned">Client Not Signed</option>
+                                        <option value="pending">Pending Client Signature</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Multi-Signature Status</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Documents</option>
+                                        <option value="complete">All Signatures Complete</option>
+                                        <option value="partial">Partially Signed</option>
+                                        <option value="none">No Signatures</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Reviewer's Signature</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Documents</option>
+                                        <option value="signed">Reviewer Signed</option>
+                                        <option value="unsigned">Reviewer Not Signed</option>
+                                        <option value="pending">Pending Review</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Non-Author Signatures</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Documents</option>
+                                        <option value="signed">Non-Author Signed</option>
+                                        <option value="unsigned">Non-Author Not Signed</option>
+                                        <option value="required">Non-Author Required</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Document Status</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Documents</option>
+                                        <option value="draft">Draft</option>
+                                        <option value="final">Final</option>
+                                        <option value="locked">Locked</option>
+                                        <option value="correction">Needs Correction</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payroll & Billing Filters -->
+                        <div class="bg-white rounded-lg shadow-md p-6 filter-section">
+                            <h4 class="text-lg font-semibold mb-4 text-green-800">Payroll & Billing Filters</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Payroll Status</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Documents</option>
+                                        <option value="paid">Paid</option>
+                                        <option value="rollover">Rollover</option>
+                                        <option value="not-reimbursable">Not Reimbursable</option>
+                                        <option value="pending">Pending Payment</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Billing Batch Number</label>
+                                    <input type="text" placeholder="Enter batch number" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Denial Reason</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Documents</option>
+                                        <option value="auth-expired">Authorization Expired</option>
+                                        <option value="missing-info">Missing Information</option>
+                                        <option value="duplicate">Duplicate Service</option>
+                                        <option value="not-covered">Service Not Covered</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Payer</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Payers</option>
+                                        <option value="medicaid">Medicaid</option>
+                                        <option value="medicare">Medicare</option>
+                                        <option value="private">Private Insurance</option>
+                                        <option value="self-pay">Self Pay</option>
+                                        <option value="grant">Grant Funded</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Client Information Filters -->
+                        <div class="bg-white rounded-lg shadow-md p-6 filter-section">
+                            <h4 class="text-lg font-semibold mb-4 text-purple-800">Client Information Filters</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Client Status</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Clients</option>
+                                        <option value="active">Active</option>
+                                        <option value="discharge">Discharged</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="pending-referral">Pending Referral</option>
+                                        <option value="custom">Custom Status</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Referral Source</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Sources</option>
+                                        <option value="hospital">Hospital</option>
+                                        <option value="physician">Physician</option>
+                                        <option value="self">Self Referral</option>
+                                        <option value="family">Family/Friend</option>
+                                        <option value="court">Court Ordered</option>
+                                        <option value="school">School</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Client Age Range</label>
+                                    <div class="flex space-x-2">
+                                        <input type="number" placeholder="Min" class="w-1/2 border rounded-lg px-3 py-2">
+                                        <input type="number" placeholder="Max" class="w-1/2 border rounded-lg px-3 py-2">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Template Type</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option value="">All Templates</option>
+                                        <option value="assessment">Assessment</option>
+                                        <option value="treatment-plan">Treatment Plan</option>
+                                        <option value="progress-note">Progress Note</option>
+                                        <option value="discharge">Discharge Summary</option>
+                                        <option value="consent">Consent Form</option>
+                                        <option value="intake">Intake Form</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date Range Filters -->
+                        <div class="bg-white rounded-lg shadow-md p-6 filter-section">
+                            <h4 class="text-lg font-semibold mb-4 text-orange-800">Date Range Filters</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Created Date From</label>
+                                    <input type="date" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Created Date To</label>
+                                    <input type="date" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Last Modified From</label>
+                                    <input type="date" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Last Modified To</label>
+                                    <input type="date" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filter Actions -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="text-lg font-semibold">Apply Filters</h4>
+                                    <p class="text-sm text-gray-600">Use the filters above to narrow down your document search</p>
+                                </div>
+                                <div class="space-x-3">
+                                    <button onclick="clearAllFilters()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">
+                                        Clear All Filters
+                                    </button>
+                                    <button onclick="applyDocumentFilters()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                        Apply Filters
+                                    </button>
+                                    <button onclick="exportFilteredResults()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                                        Export Results
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signature Management Tab -->
+                <div id="doc-signatures" class="doc-tab-content hidden">
+                    <div class="space-y-6">
+                        <!-- Signature Correction System -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h4 class="text-lg font-semibold mb-4 text-red-800">Document Correction Management</h4>
+                            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                                <div class="flex items-start">
+                                    <i class="fas fa-exclamation-triangle text-red-600 mt-1 mr-3"></i>
+                                    <div>
+                                        <h5 class="font-medium text-red-800">Important: Signature Preservation</h5>
+                                        <p class="text-sm text-red-700 mt-1">When corrections are made to signed documents, the system will preserve existing signatures while allowing authorized edits. All changes are tracked and logged for audit purposes.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div>
+                                    <h5 class="font-medium mb-3">Correction Workflow Settings</h5>
+                                    <div class="space-y-3">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" checked class="mr-2">
+                                            <span class="text-sm">Allow corrections to signed documents</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" checked class="mr-2">
+                                            <span class="text-sm">Preserve original signatures during corrections</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" checked class="mr-2">
+                                            <span class="text-sm">Require supervisor approval for corrections</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" class="mr-2">
+                                            <span class="text-sm">Auto-notify signers of corrections</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" checked class="mr-2">
+                                            <span class="text-sm">Create audit trail for all corrections</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5 class="font-medium mb-3">Correction Authorization Levels</h5>
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between items-center p-2 border rounded">
+                                            <span class="text-sm">Clinical Director</span>
+                                            <span class="signature-status-signed px-2 py-1 rounded text-xs">Full Access</span>
+                                        </div>
+                                        <div class="flex justify-between items-center p-2 border rounded">
+                                            <span class="text-sm">Supervisor</span>
+                                            <span class="signature-status-signed px-2 py-1 rounded text-xs">Full Access</span>
+                                        </div>
+                                        <div class="flex justify-between items-center p-2 border rounded">
+                                            <span class="text-sm">Clinician</span>
+                                            <span class="signature-status-pending px-2 py-1 rounded text-xs">Own Documents Only</span>
+                                        </div>
+                                        <div class="flex justify-between items-center p-2 border rounded">
+                                            <span class="text-sm">Billing Specialist</span>
+                                            <span class="signature-status-unsigned px-2 py-1 rounded text-xs">No Access</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Documents Requiring Correction -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h4 class="text-lg font-semibold mb-4">Documents Requiring Correction</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-gray-200">
+                                        <tr>
+                                            <th class="p-2 text-left">Document</th>
+                                            <th class="p-2 text-left">Client</th>
+                                            <th class="p-2 text-left">Author</th>
+                                            <th class="p-2 text-left">Correction Reason</th>
+                                            <th class="p-2 text-left">Requested By</th>
+                                            <th class="p-2 text-left">Status</th>
+                                            <th class="p-2 text-left">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b">
+                                            <td class="p-2">Treatment Plan - Session 5</td>
+                                            <td class="p-2">Johnson, Mary</td>
+                                            <td class="p-2">Dr. Smith</td>
+                                            <td class="p-2">Incorrect goal target date</td>
+                                            <td class="p-2">Dr. Johnson</td>
+                                            <td class="p-2"><span class="signature-status-correction px-2 py-1 rounded text-xs">Pending Correction</span></td>
+                                            <td class="p-2">
+                                                <button onclick="openCorrectionModal('doc1')" class="bg-purple-500 text-white px-2 py-1 rounded text-xs mr-1">Edit</button>
+                                                <button class="bg-blue-500 text-white px-2 py-1 rounded text-xs">View</button>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-b">
+                                            <td class="p-2">Progress Note - 12/15/24</td>
+                                            <td class="p-2">Davis, Robert</td>
+                                            <td class="p-2">Thompson, Mike</td>
+                                            <td class="p-2">Missing intervention details</td>
+                                            <td class="p-2">Supervisor Review</td>
+                                            <td class="p-2"><span class="signature-status-correction px-2 py-1 rounded text-xs">Pending Correction</span></td>
+                                            <td class="p-2">
+                                                <button onclick="openCorrectionModal('doc2')" class="bg-purple-500 text-white px-2 py-1 rounded text-xs mr-1">Edit</button>
+                                                <button class="bg-blue-500 text-white px-2 py-1 rounded text-xs">View</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Signature Status Overview -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h4 class="text-lg font-semibold mb-4">Signature Status Overview</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div class="text-center p-4 border rounded-lg">
+                                    <div class="signature-status-signed px-3 py-1 rounded-full text-sm font-medium mb-2 inline-block">Fully Signed</div>
+                                    <p class="text-2xl font-bold text-green-600">892</p>
+                                    <p class="text-xs text-gray-500">Documents</p>
+                                </div>
+                                <div class="text-center p-4 border rounded-lg">
+                                    <div class="signature-status-pending px-3 py-1 rounded-full text-sm font-medium mb-2 inline-block">Pending Signatures</div>
+                                    <p class="text-2xl font-bold text-yellow-600">156</p>
+                                    <p class="text-xs text-gray-500">Documents</p>
+                                </div>
+                                <div class="text-center p-4 border rounded-lg">
+                                    <div class="signature-status-unsigned px-3 py-1 rounded-full text-sm font-medium mb-2 inline-block">Unsigned</div>
+                                    <p class="text-2xl font-bold text-red-600">176</p>
+                                    <p class="text-xs text-gray-500">Documents</p>
+                                </div>
+                                <div class="text-center p-4 border rounded-lg">
+                                    <div class="signature-status-correction px-3 py-1 rounded-full text-sm font-medium mb-2 inline-block">Needs Correction</div>
+                                    <p class="text-2xl font-bold text-purple-600">23</p>
+                                    <p class="text-xs text-gray-500">Documents</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Templates Tab -->
+                <div id="doc-templates" class="doc-tab-content hidden">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">Document Templates</h3>
+                        <p class="text-gray-600">Template management features...</p>
+                    </div>
+                </div>
+
+                <!-- Workflow Tab -->
+                <div id="doc-workflow" class="doc-tab-content hidden">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">Workflow Settings</h3>
+                        <p class="text-gray-600">Workflow configuration features...</p>
+                    </div>
+                </div>
+
+                <!-- Archive Tab -->
+                <div id="doc-archive" class="doc-tab-content hidden">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">Document Archive</h3>
+                        <p class="text-gray-600">Archive management features...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Settings Section -->
+            <div id="admin-settings" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">Admin Settings</h2>
+                
+                <!-- Admin Tabs -->
+                <div class="flex space-x-1 mb-6 border-b overflow-x-auto">
+                    <button onclick="showAdminTab('general')" class="admin-tab active">General Settings</button>
+                    <button onclick="showAdminTab('users')" class="admin-tab">User Management</button>
+                    <button onclick="showAdminTab('roles')" class="admin-tab">Role & Access Management</button>
+                    <button onclick="showAdminTab('security')" class="admin-tab">Security</button>
+                    <button onclick="showAdminTab('integrations')" class="admin-tab">Integrations</button>
+                    <button onclick="showAdminTab('backup')" class="admin-tab">Backup & Recovery</button>
+                </div>
+
+                <!-- General Settings Tab -->
+                <div id="admin-general" class="admin-tab-content">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">General System Settings</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">System Name</label>
+                                    <input type="text" value="The Coping Cloud EHR" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Default Timezone</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option>Eastern Time (ET)</option>
+                                        <option>Central Time (CT)</option>
+                                        <option>Mountain Time (MT)</option>
+                                        <option>Pacific Time (PT)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Session Timeout (minutes)</label>
+                                    <input type="number" value="30" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Default Language</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option>English</option>
+                                        <option>Spanish</option>
+                                        <option>French</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Date Format</label>
+                                    <select class="w-full border rounded-lg px-3 py-2">
+                                        <option>MM/DD/YYYY</option>
+                                        <option>DD/MM/YYYY</option>
+                                        <option>YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Auto-Save Interval (seconds)</label>
+                                    <input type="number" value="60" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Management Tab -->
+                <div id="admin-users" class="admin-tab-content hidden">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">User Management</h3>
+                        <div class="mb-4">
+                            <button class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                                <i class="fas fa-plus mr-2"></i>Add New User
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="p-2 text-left">Name</th>
+                                        <th class="p-2 text-left">Email</th>
+                                        <th class="p-2 text-left">Role</th>
+                                        <th class="p-2 text-left">Status</th>
+                                        <th class="p-2 text-left">Last Login</th>
+                                        <th class="p-2 text-left">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b">
+                                        <td class="p-2">Dr. Sarah Johnson</td>
+                                        <td class="p-2">sarah.johnson@copingcloud.com</td>
+                                        <td class="p-2">Clinical Director</td>
+                                        <td class="p-2"><span class="status-active px-2 py-1 rounded text-xs">Active</span></td>
+                                        <td class="p-2">Today, 8:30 AM</td>
+                                        <td class="p-2">
+                                            <button class="bg-blue-500 text-white px-2 py-1 rounded text-xs mr-1">Edit</button>
+                                            <button class="bg-red-500 text-white px-2 py-1 rounded text-xs">Deactivate</button>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-2">Mike Thompson</td>
+                                        <td class="p-2">mike.thompson@copingcloud.com</td>
+                                        <td class="p-2">Clinician</td>
+                                        <td class="p-2"><span class="status-active px-2 py-1 rounded text-xs">Active</span></td>
+                                        <td class="p-2">Yesterday, 5:15 PM</td>
+                                        <td class="p-2">
+                                            <button class="bg-blue-500 text-white px-2 py-1 rounded text-xs mr-1">Edit</button>
+                                            <button class="bg-red-500 text-white px-2 py-1 rounded text-xs">Deactivate</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role & Access Management Tab -->
+                <div id="admin-roles" class="admin-tab-content hidden">
+                    <div class="space-y-6">
+                        <!-- Role Selection -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h3 class="text-xl font-semibold mb-4">Role & Access Level Management</h3>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Select User Role</label>
+                                    <select id="roleSelector" onchange="loadRolePermissions()" class="w-full border rounded-lg px-3 py-2">
+                                        <option value="super-admin">Super Admin</option>
+                                        <option value="clinical-director">Clinical Director</option>
+                                        <option value="supervisor">Supervisor</option>
+                                        <option value="clinician">Clinician</option>
+                                        <option value="billing-specialist">Billing Specialist</option>
+                                        <option value="custom-role">Custom Role</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Role Name (for custom roles)</label>
+                                    <input type="text" placeholder="Enter custom role name" class="w-full border rounded-lg px-3 py-2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Staff Module Permissions -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h4 class="text-lg font-semibold mb-4 text-blue-800">Staff Module Permissions</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Add Staff</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Deactivate/Reactivate Staff</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Edit Demographics</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Edit Staff Profiles</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Certifications</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Staff Caseload</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Staff Files</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Staff Services</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Staff Settings</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Staff Sites</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Staff Team</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Staff Templates</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">View Staff Profiles</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Client Module Permissions -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h4 class="text-lg font-semibold mb-4 text-green-800">Client Module Permissions</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Add Clients</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Discharge/Reactivate Clients</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Edit Client Profile</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Manage Client Profile</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Manage Client Services</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Manage Contact Notes</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Manage Treatment Plan</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Update Client Compliance</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Module Permissions -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h4 class="text-lg font-semibold mb-4 text-purple-800">Calendar Module Permissions</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">View Events (Own Caseload)</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">View All Events (Other Staff)</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Calendar Settings</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Events for Other Staff</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Manage Your Own Events</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Document Module Permissions -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h4 class="text-lg font-semibold mb-4 text-orange-800">Document Module Permissions</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Allow Document Printing</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Edit My Own Documents</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Edit Other Staff Documents</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Lock/Unlock My Own Documents</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Lock/Unlock Other Staff Documents</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">See Other Staff Documents</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Trash/Untrash Documents</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">View Document History</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Miscellaneous Permissions -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h4 class="text-lg font-semibold mb-4 text-red-800">Miscellaneous Permissions</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Authorizations</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Client Compliance</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3">
+                                    <span class="text-sm">Manage Default Goals</span>
+                                </label>
+                                <label class="flex items-center p-2 border rounded hover:bg-gray-50">
+                                    <input type="checkbox" class="mr-3" checked>
+                                    <span class="text-sm">Show Client Files</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Save Role Configuration -->
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="text-lg font-semibold">Role Configuration</h4>
+                                    <p class="text-sm text-gray-600">Save changes to apply permissions to selected role</p>
+                                </div>
+                                <div class="space-x-3">
+                                    <button class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">
+                                        Reset to Default
+                                    </button>
+                                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                        Save Role Permissions
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Tab -->
+                <div id="admin-security" class="admin-tab-content hidden">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">Security Settings</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-medium mb-3">Password Policy</h4>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Minimum Length</label>
+                                        <input type="number" value="8" class="w-full border rounded-lg px-3 py-2">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Password Expiry (days)</label>
+                                        <input type="number" value="90" class="w-full border rounded-lg px-3 py-2">
+                                    </div>
+                                </div>
+                                <div class="mt-3 space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-2">
+                                        <span class="text-sm">Require uppercase letters</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" checked class="mr-2">
+                                        <span class="text-sm">Require numbers</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="mr-2">
+                                        <span class="text-sm">Require special characters</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-medium mb-3">Two-Factor Authentication</h4>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="mr-2">
+                                    <span class="text-sm">Require 2FA for all users</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                Save Security Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Integrations Tab -->
+                <div id="admin-integrations" class="admin-tab-content hidden">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">System Integrations</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-4 border rounded-lg">
+                                <div>
+                                    <h4 class="font-medium">Electronic Health Records (EHR)</h4>
+                                    <p class="text-sm text-gray-600">Connect with external EHR systems</p>
+                                </div>
+                                <button class="bg-green-600 text-white px-3 py-1 rounded">Connected</button>
+                            </div>
+                            <div class="flex justify-between items-center p-4 border rounded-lg">
+                                <div>
+                                    <h4 class="font-medium">Billing Clearinghouse</h4>
+                                    <p class="text-sm text-gray-600">Automated claim submission</p>
+                                </div>
+                                <button class="bg-green-600 text-white px-3 py-1 rounded">Connected</button>
+                            </div>
+                            <div class="flex justify-between items-center p-4 border rounded-lg">
+                                <div>
+                                    <h4 class="font-medium">Telehealth Platform</h4>
+                                    <p class="text-sm text-gray-600">Video conferencing integration</p>
+                                </div>
+                                <button class="bg-gray-400 text-white px-3 py-1 rounded">Configure</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Recovery Tab -->
+                <div id="admin-backup" class="admin-tab-content hidden">
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-4">Backup & Recovery</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-medium mb-3">Automated Backups</h4>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Backup Frequency</label>
+                                        <select class="w-full border rounded-lg px-3 py-2">
+                                            <option>Daily</option>
+                                            <option>Weekly</option>
+                                            <option>Monthly</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Retention Period</label>
+                                        <select class="w-full border rounded-lg px-3 py-2">
+                                            <option>30 days</option>
+                                            <option>90 days</option>
+                                            <option>1 year</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-medium mb-3">Recent Backups</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span>December 16, 2024 - 2:00 AM</span>
+                                        <span class="text-green-600">Success</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>December 15, 2024 - 2:00 AM</span>
+                                        <span class="text-green-600">Success</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>December 14, 2024 - 2:00 AM</span>
+                                        <span class="text-green-600">Success</span>
+                                    </div>
+                                </div>
+                                <button class="mt-3 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                    Create Manual Backup
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other sections remain the same... -->
+            <div id="clients" class="section hidden">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">Client Management</h2>
+                <p class="text-gray-600">Client management features...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Document Correction Modal -->
+    <div id="correctionModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-semibold">Document Correction</h3>
+                <button onclick="closeCorrectionModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <div class="flex items-start">
+                        <i class="fas fa-info-circle text-yellow-600 mt-1 mr-3"></i>
+                        <div>
+                            <h5 class="font-medium text-yellow-800">Signature Preservation Notice</h5>
+                            <p class="text-sm text-yellow-700 mt-1">This document has existing signatures. Making corrections will preserve all current signatures while allowing you to edit the content. All changes will be logged for audit purposes.</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Correction Reason</label>
+                    <textarea class="w-full border rounded-lg px-3 py-2 h-20" placeholder="Describe the reason for this correction..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Supervisor Approval Required</label>
+                    <select class="w-full border rounded-lg px-3 py-2">
+                        <option>Dr. Sarah Johnson - Clinical Director</option>
+                        <option>Mike Thompson - Supervisor</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button onclick="closeCorrectionModal()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">
+                        Cancel
+                    </button>
+                    <button onclick="submitCorrection()" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">
+                        Submit for Correction
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update active tab
+            const navItems = document.querySelectorAll('.sidebar-item');
+            navItems.forEach(item => item.classList.remove('active-tab'));
+            event.target.closest('.sidebar-item').classList.add('active-tab');
+        }
+
+        function showAdminTab(tabName) {
+            // Hide all admin tab contents
+            const tabs = document.querySelectorAll('.admin-tab-content');
+            tabs.forEach(tab => tab.classList.add('hidden'));
+            
+            // Show selected tab content
+            document.getElementById('admin-' + tabName).classList.remove('hidden');
+            
+            // Update active tab styling
+            const tabButtons = document.querySelectorAll('.admin-tab');
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function showDocTab(tabName) {
+            // Hide all doc tab contents
+            const tabs = document.querySelectorAll('.doc-tab-content');
+            tabs.forEach(tab => tab.classList.add('hidden'));
+            
+            // Show selected tab content
+            document.getElementById('doc-' + tabName).classList.remove('hidden');
+            
+            // Update active tab styling
+            const tabButtons = document.querySelectorAll('.doc-tab');
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function loadRolePermissions() {
+            const roleSelector = document.getElementById('roleSelector');
+            const selectedRole = roleSelector.value;
+            
+            // This would typically load role-specific permissions from a database
+            // For demo purposes, we'll just show a simple alert
+            console.log('Loading permissions for role:', selectedRole);
+            
+            // Here you would implement logic to:
+            // 1. Fetch role permissions from backend
+            // 2. Update checkboxes based on role
+            // 3. Enable/disable certain permissions based on role hierarchy
+        }
+
+        function applyDocumentFilters() {
+            // This would apply the selected filters to the document list
+            alert('Filters applied! Document list updated based on selected criteria.');
+        }
+
+        function clearAllFilters() {
+            // Clear all filter inputs
+            const filterInputs = document.querySelectorAll('#doc-filters select, #doc-filters input');
+            filterInputs.forEach(input => {
+                if (input.type === 'select-one') {
+                    input.selectedIndex = 0;
+                } else {
+                    input.value = '';
+                }
+            });
+            alert('All filters cleared!');
+        }
+
+        function exportFilteredResults() {
+            // Export the filtered document results
+            alert('Exporting filtered document results to CSV...');
+        }
+
+        function openCorrectionModal(docId) {
+            document.getElementById('correctionModal').classList.add('show');
+        }
+
+        function closeCorrectionModal() {
+            document.getElementById('correctionModal').classList.remove('show');
+        }
+
+        function submitCorrection() {
+            // Submit the correction request
+            alert('Correction request submitted! The document will be unlocked for editing while preserving existing signatures.');
+            closeCorrectionModal();
+        }
+
+        // Initialize with default tabs
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default admin tab to general
+            showAdminTab('general');
+            // Set default doc tab to overview
+            showDocTab('overview');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'976a39af8621a9fc',t:'MTc1NjQ1MTM5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
